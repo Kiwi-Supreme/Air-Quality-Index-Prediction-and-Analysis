@@ -1,0 +1,4 @@
+prediction_timestamp,prediction_date,prediction_hour,pollutant_id,pollutant_min,pollutant_max,pollutant_range,latitude,longitude,temp_c,humidity,wind_speed,predicted_pollutant_avg,predicted_aqi_category,derived_aqi_category
+2026-04-09T19:07:39,2026-04-09,19,NO2,16.0,60.0,44.0,23.52908,77.315741,28.39,56.24,6.38,31.23,Good,Good
+2026-04-09T19:16:30,2026-04-09,19,CO,16.0,60.0,44.0,23.52908,77.315741,17.5,41.0,6.38,32.38,Good,Good
+2026-04-09T19:58:09,2026-04-09,19,OZONE,10.0078,16.00084,5.993040000000001,26.207500000000003,91.90488000000002,21.1,59.86,6.14,13.42,Good,Good

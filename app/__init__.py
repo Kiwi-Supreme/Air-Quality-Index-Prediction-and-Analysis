@@ -1,0 +1,1 @@
+"""AQI prediction app package."""
