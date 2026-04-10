@@ -209,7 +209,7 @@ st.markdown(
         }
 
         .stRadio > div {
-            background: rgba(255,255,255,0.14);
+            background: rgba(255,255,255,0.86);
             border-radius: 14px;
             padding: 0.3rem;
         }
@@ -219,15 +219,15 @@ st.markdown(
         }
 
         div[role="radiogroup"] label {
-            background: rgba(255,255,255,0.06);
+            background: rgba(255,255,255,0.72);
             border-radius: 12px;
             padding: 0.55rem 0.9rem;
-            color: white !important;
-            border: 1px solid rgba(255,255,255,0.06);
+            color: #111827 !important;
+            border: 1px solid rgba(38, 77, 115, 0.10);
         }
 
         div[role="radiogroup"] label p {
-            color: white !important;
+            color: #111827 !important;
             font-weight: 600;
         }
 
@@ -238,9 +238,64 @@ st.markdown(
             border: 1px solid var(--border) !important;
         }
 
+        div[data-baseweb="select"] *,
+        div[data-baseweb="input"] *,
+        div[data-baseweb="select"] span,
+        div[data-baseweb="input"] input {
+            color: #111827 !important;
+            opacity: 1 !important;
+        }
+
+        div[data-baseweb="select"] svg {
+            fill: #111827 !important;
+        }
+
+        div[data-baseweb="input"] input::placeholder {
+            color: #4b5563 !important;
+            opacity: 1 !important;
+        }
+
+        div[data-testid="stNumberInput"] button {
+            background: #1f2937 !important;
+            color: white !important;
+            border-color: #1f2937 !important;
+        }
+
+        div[data-testid="stNumberInput"] button svg {
+            fill: white !important;
+        }
+
         label[data-testid="stWidgetLabel"] p {
             color: var(--text);
             font-weight: 700;
+        }
+
+        div[data-testid="stMetric"],
+        div[data-testid="stMetric"] *,
+        div[data-testid="stMetricLabel"],
+        div[data-testid="stMetricLabel"] *,
+        div[data-testid="stMetricValue"],
+        div[data-testid="stMetricValue"] * {
+            color: #111827 !important;
+            opacity: 1 !important;
+        }
+
+        div[data-testid="stMetric"] {
+            background: white !important;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 0.7rem;
+            box-shadow: 0 10px 26px rgba(35, 59, 84, 0.08);
+        }
+
+        .js-plotly-plot .legend text,
+        .js-plotly-plot .gtitle,
+        .js-plotly-plot .xtick text,
+        .js-plotly-plot .ytick text {
+            fill: #111827 !important;
+            color: #111827 !important;
+            opacity: 1 !important;
         }
 
         .stButton > button,
@@ -453,7 +508,14 @@ def plotly_base(fig: go.Figure) -> go.Figure:
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family="DM Sans, sans-serif", color="#30485f"),
         margin=dict(l=20, r=20, t=30, b=20),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="center",
+            x=0.5,
+            font=dict(color="#111827", size=13),
+        ),
         hoverlabel=dict(bgcolor="#1e293b", font_size=14),
     )
     fig.update_xaxes(showgrid=True, gridcolor="rgba(48,72,95,0.08)", zeroline=False)
@@ -1086,7 +1148,19 @@ def render_about() -> None:
         """
         1. Source dataset visuals for pollutant, city, state, and category comparisons.
         2. Prediction log visuals for trend analysis as users generate more predictions over time.
+        3. R-based AQI analysis in `r/aqi_r_analysis.R` for data cleaning, charts, Random Forest modelling, and report generation.
         """
+    )
+    st.markdown(
+        """
+        <div class="glass-card" style="margin-top:1rem;">
+            <div class="info-box-title">R Code Requirement</div>
+            <div class="section-copy" style="margin-bottom:0;">
+                Run <b>Rscript r/aqi_r_analysis.R</b> from the project root to generate cleaned data, pollutant summaries, charts, and an R model report in <b>r/outputs/</b>.
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
     st.info("Power BI can import `app/data/prediction_log.csv` directly for dashboards, filters, trend reports, and category comparisons.")
 

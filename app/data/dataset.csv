@@ -3328,3 +3328,5 @@ India,West_Bengal,Kolkata,"Rabindra Bharati University, Kolkata - WBPCB",13-01-2
 India,West_Bengal,Kolkata,"Rabindra Bharati University, Kolkata - WBPCB",13-01-2026 13:00:00,,,22.627847,88.380669,OZONE,10.0,57.0,34.0,,,,,,,,,,
 India,West_Bengal,Kolkata,"Rabindra Sarobar, Kolkata - WBPCB",13-01-2026 13:00:00,,,22.51106,88.35142,NO2,23.0,118.0,63.0,,,,,,,,,,
 India,West_Bengal,Siliguri,"Ward-32 Bapupara, Siliguri - WBPCB",13-01-2026 13:00:00,,,26.6879226,88.4152495,CO,32.0,104.0,62.0,,,,,,,,,,
+India,Delhi,Delhi,Delhi prediction,01-01-2026 00:00:00,2026,January,28.636429,77.186937,CO,26.0,129.0,84.52,2026-04-10T12:44:34,2026-04-10,12,103.0,28.72,47.51,7.35,Satisfactory,Satisfactory,streamlit_prediction
+India,Delhi,Delhi,Delhi prediction,01-01-2026 00:00:00,2026,January,28.636429,77.186937,CO,26.0,129.0,84.52,2026-04-10T12:44:44,2026-04-10,12,103.0,28.72,47.51,7.35,Satisfactory,Satisfactory,streamlit_prediction

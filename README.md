@@ -32,6 +32,22 @@ pip install -r requirements.txt
 streamlit run app/frontend/streamlit_app.py
 ```
 
+## R analysis workflow
+
+The project also includes an R implementation for AQI analysis and model reporting:
+
+```powershell
+Rscript r/aqi_r_analysis.R
+```
+
+Before running it, install the required R packages:
+
+```r
+install.packages(c("readr", "dplyr", "ggplot2", "randomForest"))
+```
+
+The R script reads `app/data/dataset.csv`, cleans the AQI data, creates summary CSV files, exports charts, trains Random Forest regression/classification models, and saves the report in `r/outputs/`.
+
 ## What the app does
 
 - Collects model inputs from a simple UI
