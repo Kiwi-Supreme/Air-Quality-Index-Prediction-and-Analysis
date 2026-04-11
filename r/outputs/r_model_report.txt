@@ -1,0 +1,57 @@
+AQI R Analysis and Prediction Report
+====================================
+
+Clean records: 3150 
+Training rows: 2520 
+Testing rows: 630 
+
+Random Forest Regression
+RMSE: 15.256 
+MAE: 7.637 
+
+Regression Feature Importance
+                  %IncMSE IncNodePurity
+pollutant_id     8.733988     641571.69
+pollutant_min   27.185257    3008919.92
+pollutant_max   23.999063    5756280.96
+pollutant_range 16.981192    3407157.98
+latitude        14.748306     571301.91
+longitude       11.813666     215232.15
+temp_c          -1.296906      65884.81
+humidity        -3.097600      78094.63
+wind_speed      -2.080478      69175.67
+
+Random Forest Classification
+Accuracy: 0.884 
+
+Confusion Matrix
+              Predicted
+Actual         Good Satisfactory Moderate Poor Very Poor Severe
+  Good          406           14        0    0         0      0
+  Satisfactory   16           72        9    0         0      0
+  Moderate        3           12       48    8         0      0
+  Poor            0            0        8   12         1      0
+  Very Poor       0            0        0    1        19      1
+  Severe          0            0        0    0         0      0
+
+Classification Feature Importance
+                      Good Satisfactory   Moderate      Poor   Very Poor
+pollutant_id    12.3406839    5.9054953 12.8485519  8.099721  7.65206203
+pollutant_min   24.4848737   33.3533017 46.0143971 12.999786 14.67182590
+pollutant_max   27.1132020   29.3801849 37.9618206 29.337564 37.22075236
+pollutant_range 16.7646153   12.1420662 11.6314173  9.534537 16.54471894
+latitude         5.6657112    5.7681049  9.7924072 -1.730361 21.48181137
+longitude        3.0767576   -0.1431915  4.2395016  1.077492  9.41948791
+temp_c           0.6809034    1.2155682  1.5668742  2.146807  0.08954985
+humidity        -0.5923630   -1.3001547 -0.1418043  1.486293 -2.41687383
+wind_speed      -1.1621065    0.4769828 -0.7154545 -2.207935 -0.92113056
+                   Severe MeanDecreaseAccuracy MeanDecreaseGini
+pollutant_id     3.377156            15.816914         76.28536
+pollutant_min    9.832805            44.601135        383.71157
+pollutant_max   10.610326            45.177566        476.59742
+pollutant_range  3.907306            22.758098        206.71514
+latitude         5.533458            19.874439         73.79802
+longitude        3.203000             7.839246         50.97448
+temp_c           2.104210             2.741088         47.17354
+humidity        -1.291892            -1.481502         42.19333
+wind_speed      -3.045908            -1.839773         43.62531
