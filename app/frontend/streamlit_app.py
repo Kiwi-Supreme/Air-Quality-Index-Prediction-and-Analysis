@@ -49,7 +49,7 @@ MONTH_OPTIONS = [
     "December",
 ]
 
-NAV_OPTIONS = ["Home", "Visualization", "Prediction", "About"]
+NAV_OPTIONS = ["Home", "Map Explorer", "Visualization", "Prediction", "About"]
 
 
 st.set_page_config(page_title="AirQuality AI", page_icon="AQI", layout="wide")
@@ -184,6 +184,47 @@ st.markdown(
             padding: 1.1rem 1.1rem 0.4rem 1.1rem;
             box-shadow: var(--shadow);
             margin-top: 1rem;
+        }
+
+        .map-legend-card {
+            background: linear-gradient(180deg, #f8fbfe 0%, #ffffff 100%);
+            border: 1px solid rgba(38, 77, 115, 0.10);
+            border-radius: 20px;
+            padding: 0.95rem 1rem;
+            margin-top: 0.85rem;
+        }
+
+        .map-legend-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.05rem;
+            color: var(--text);
+            margin-bottom: 0.65rem;
+        }
+
+        .map-legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem 1rem;
+        }
+
+        .map-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            color: var(--text);
+            font-size: 0.94rem;
+            background: rgba(255,255,255,0.88);
+            border: 1px solid rgba(38, 77, 115, 0.08);
+            border-radius: 999px;
+            padding: 0.42rem 0.72rem;
+        }
+
+        .map-legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.9);
         }
 
         .chart-title {
@@ -603,6 +644,92 @@ def top_cities_chart(frame: pd.DataFrame) -> go.Figure:
     return plotly_base(fig)
 
 
+def india_aqi_map(frame: pd.DataFrame) -> go.Figure:
+    map_df = frame.copy()
+    map_df["state_label"] = map_df["state"].map(prettify_state_name)
+    map_df["city_label"] = map_df["city"].astype(str).str.replace("_", " ", regex=False)
+    map_df["station"] = map_df["station"].fillna("Unknown station")
+    map_df["aqi_category"] = map_df["aqi_category"].fillna("Unknown")
+    map_df["last_update_label"] = map_df["last_update"].dt.strftime("%d-%m-%Y %H:%M:%S").fillna("Not available")
+    map_df["range_label"] = map_df["pollutant_min"].round(2).astype(str) + " - " + map_df["pollutant_max"].round(2).astype(str)
+    map_df["marker_size"] = map_df["pollutant_avg"].clip(lower=10).fillna(10)
+
+    fig = px.scatter_geo(
+        map_df,
+        lat="latitude",
+        lon="longitude",
+        color="aqi_category",
+        size="marker_size",
+        size_max=22,
+        hover_name="city_label",
+        hover_data={
+            "state_label": True,
+            "pollutant_id": True,
+            "pollutant_avg": ":.2f",
+            "range_label": True,
+            "station": True,
+            "last_update_label": True,
+            "latitude": False,
+            "longitude": False,
+            "marker_size": False,
+            "aqi_category": False,
+            "city_label": False,
+        },
+        color_discrete_map=AQI_COLORS,
+        projection="mercator",
+    )
+    lat_min = float(map_df["latitude"].min()) - 2.5
+    lat_max = float(map_df["latitude"].max()) + 2.5
+    lon_min = float(map_df["longitude"].min()) - 3.5
+    lon_max = float(map_df["longitude"].max()) + 3.5
+
+    fig.update_geos(
+        fitbounds="locations",
+        showcountries=True,
+        countrycolor="rgba(48,72,95,0.25)",
+        showland=True,
+        landcolor="#eef3f8",
+        showocean=True,
+        oceancolor="#dceaf6",
+        showlakes=True,
+        lakecolor="#dceaf6",
+        coastlinecolor="rgba(48,72,95,0.18)",
+        bgcolor="#ffffff",
+        domain=dict(x=[0, 1], y=[0, 1]),
+        lataxis=dict(range=[lat_min, lat_max]),
+        lonaxis=dict(range=[lon_min, lon_max]),
+    )
+    fig.update_traces(
+        marker=dict(line=dict(color="white", width=1.1), opacity=0.9),
+        hovertemplate=(
+            "<b>%{hovertext}</b><br>"
+            "State: %{customdata[0]}<br>"
+            "Pollutant: %{customdata[1]}<br>"
+            "Current AQI: %{customdata[2]}<br>"
+            "Range: %{customdata[3]}<br>"
+            "Station: %{customdata[4]}<br>"
+            "Updated: %{customdata[5]}<extra></extra>"
+        ),
+    )
+    fig.update_layout(
+        height=560,
+        margin=dict(l=0, r=0, t=0, b=0),
+        paper_bgcolor="#ffffff",
+        plot_bgcolor="#ffffff",
+        showlegend=False,
+        legend=dict(
+            orientation="h",
+            yanchor="top",
+            y=0.99,
+            xanchor="left",
+            x=0.01,
+            bgcolor="rgba(255,255,255,0.82)",
+            borderwidth=0,
+        ),
+    )
+    return fig
+
+
 def category_donut(frame: pd.DataFrame) -> go.Figure:
     cat_df = frame["aqi_category"].value_counts().rename_axis("aqi_category").reset_index(name="count")
     fig = px.pie(
@@ -848,10 +975,100 @@ def render_visualization() -> None:
                     The source CSV is a one-time snapshot captured on a single date and hour, so true monthly or yearly historical charts are not available from the raw data alone.
                     The app therefore shows state, city, and pollutant comparisons from the dataset, and uses the prediction log for real time trend analysis as new predictions are made.
                 </div>
-            </div>
+                </div>
             """,
             unsafe_allow_html=True,
         )
+
+
+def render_map_explorer() -> None:
+    st.markdown(
+        """
+        <div class="hero">
+            <h1>India AQI Map Explorer</h1>
+            <p>Open a dedicated map view for state, city, and pollutant-wise AQI exploration.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    map_filter_col, map_chart_col = st.columns([0.34, 0.66], gap="large")
+    state_options = ["All States"] + sorted(source_df["state"].dropna().astype(str).unique().tolist())
+
+    with map_filter_col:
+        selected_map_state = st.selectbox(
+            "Map State",
+            state_options,
+            format_func=lambda value: "All States" if value == "All States" else prettify_state_name(value),
+        )
+
+        state_filtered_df = source_df if selected_map_state == "All States" else source_df[source_df["state"] == selected_map_state]
+        city_options = ["All Cities"] + sorted(state_filtered_df["city"].dropna().astype(str).unique().tolist())
+        selected_map_city = st.selectbox(
+            "Map City",
+            city_options,
+            format_func=lambda value: "All Cities" if value == "All Cities" else value.replace("_", " "),
+        )
+
+        pollutant_options = ["All Pollutants"] + sorted(source_df["pollutant_id"].dropna().astype(str).unique().tolist())
+        selected_map_pollutant = st.selectbox("Map Pollutant", pollutant_options)
+
+        map_df = source_df.copy()
+        if selected_map_state != "All States":
+            map_df = map_df[map_df["state"] == selected_map_state]
+        if selected_map_city != "All Cities":
+            map_df = map_df[map_df["city"] == selected_map_city]
+        if selected_map_pollutant != "All Pollutants":
+            map_df = map_df[map_df["pollutant_id"] == selected_map_pollutant]
+
+        location_count = int(len(map_df))
+        mean_aqi = round(float(map_df["pollutant_avg"].mean()), 2) if not map_df.empty else 0.0
+        dominant_category = (
+            str(map_df["aqi_category"].mode().iloc[0])
+            if not map_df.empty and not map_df["aqi_category"].mode().empty
+            else "No data"
+        )
+
+        st.metric("Visible Locations", location_count)
+        st.metric("Average AQI", mean_aqi if location_count else "No data")
+        st.metric("Dominant Category", dominant_category)
+
+        if not map_df.empty:
+            st.markdown(
+                f"""
+                <div class="glass-card" style="margin-top:0.8rem;">
+                    <div class="pill-note">Map details</div>
+                    <div class="section-copy" style="margin-bottom:0;">
+                        Showing <b>{location_count}</b> monitored locations for
+                        <b>{'all pollutants' if selected_map_pollutant == 'All Pollutants' else selected_map_pollutant}</b>.
+                        Hover over any marker to see city, station, current AQI, range, and update time.
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+    with map_chart_col:
+        if map_df.empty:
+            st.info("No map data matches the selected filters.")
+        else:
+            st.plotly_chart(india_aqi_map(map_df), use_container_width=True)
+            st.markdown(
+                f"""
+                <div class="map-legend-card">
+                    <div class="map-legend-title">AQI Category Points</div>
+                    <div class="map-legend-row">
+                        <div class="map-legend-item"><span class="map-legend-dot" style="background:{AQI_COLORS['Good']};"></span>Good: clean air and low health risk</div>
+                        <div class="map-legend-item"><span class="map-legend-dot" style="background:{AQI_COLORS['Satisfactory']};"></span>Satisfactory: acceptable with mild effects for some people</div>
+                        <div class="map-legend-item"><span class="map-legend-dot" style="background:{AQI_COLORS['Moderate']};"></span>Moderate: sensitive groups should be careful</div>
+                        <div class="map-legend-item"><span class="map-legend-dot" style="background:{AQI_COLORS['Poor']};"></span>Poor: breathing discomfort may begin</div>
+                        <div class="map-legend-item"><span class="map-legend-dot" style="background:{AQI_COLORS['Very Poor']};"></span>Very Poor: health effects become more likely</div>
+                        <div class="map-legend-item"><span class="map-legend-dot" style="background:{AQI_COLORS['Severe']};"></span>Severe: serious health impact, avoid exposure</div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
 
 def render_prediction() -> None:
@@ -1167,6 +1384,8 @@ def render_about() -> None:
 
 if nav == "Home":
     render_home()
+elif nav == "Map Explorer":
+    render_map_explorer()
 elif nav == "Visualization":
     render_visualization()
 elif nav == "Prediction":

@@ -34,19 +34,25 @@ streamlit run app/frontend/streamlit_app.py
 
 ## R analysis workflow
 
-The project also includes an R implementation for AQI analysis and model reporting:
+The project includes three R implementations so the DS project has multiple R-based tasks:
 
 ```powershell
 Rscript r/aqi_r_analysis.R
+Rscript r/aqi_r_clustering.R
+Rscript r/aqi_r_map_dashboard.R
 ```
 
-Before running it, install the required R packages:
+Before running them, install the required R packages:
 
 ```r
-install.packages(c("readr", "dplyr", "ggplot2", "randomForest"))
+install.packages(c("readr", "dplyr", "ggplot2", "randomForest", "shiny", "leaflet", "htmltools"))
 ```
 
-The R script reads `app/data/dataset.csv`, cleans the AQI data, creates summary CSV files, exports charts, trains Random Forest regression/classification models, and saves the report in `r/outputs/`.
+- `r/aqi_r_analysis.R` handles cleaning, summary generation, visualization, and supervised modeling.
+- `r/aqi_r_clustering.R` performs unsupervised learning by clustering states based on pollutant profiles and exporting PCA/cluster reports.
+- `r/aqi_r_map_dashboard.R` launches an interactive India AQI map with state/city filters and popups for current AQI information.
+
+All three scripts read `app/data/dataset.csv`, and the analysis scripts save outputs in `r/outputs/`.
 
 ## What the app does
 
