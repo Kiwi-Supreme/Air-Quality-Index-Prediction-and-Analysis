@@ -1,70 +1,70 @@
 AQI R Analysis and Prediction Report
 ====================================
 
-Clean records: 3157 
-Training rows: 2525 
+Clean records: 3160 
+Training rows: 2528 
 Testing rows: 632 
 
 API Enrichment Used: Yes 
-API Matched Records: 1175 
-API Match Rate (%): 37.22 
+API Matched Records: 1178 
+API Match Rate (%): 37.28 
 Matched API Providers: 2 
 Matched API Locations: 183 
 
 Random Forest Regression
-RMSE: 15.531 
-MAE: 7.563 
+RMSE: 15.087 
+MAE: 7.687 
 
 Regression Feature Importance
                   %IncMSE IncNodePurity
-pollutant_id    10.322078     859759.29
-pollutant_min   23.754389    3175599.46
-pollutant_max   22.140711    5808070.29
-pollutant_range 15.583831    3664182.86
-latitude        16.871680     519072.89
-longitude        9.741364     198596.25
-temp_c          -1.575713      64671.45
-humidity        -1.602859      78655.56
-wind_speed       2.202851      72550.73
+pollutant_id     8.800830     795228.02
+pollutant_min   23.755744    3368282.90
+pollutant_max   22.967674    5712661.53
+pollutant_range 16.023937    3134587.95
+latitude        18.116834     597565.48
+longitude       10.882915     187117.68
+temp_c          -2.202504      65990.27
+humidity         0.928414      74234.36
+wind_speed       1.089498      67590.42
 
 Random Forest Classification
-Accuracy: 0.873 
+Accuracy: 0.877 
 
 Confusion Matrix
               Predicted
 Actual         Good Satisfactory Moderate Poor Very Poor Severe
-  Good          396           20        0    0         0      0
-  Satisfactory   19           83        6    0         0      0
-  Moderate        4           15       52    7         0      0
-  Poor            0            0        3   10         0      0
-  Very Poor       0            0        1    3        11      2
+  Good          390           19        0    0         0      0
+  Satisfactory   18           81        9    0         0      0
+  Moderate        1           10       55    9         0      0
+  Poor            0            0        6   13         1      0
+  Very Poor       0            0        1    3        15      1
   Severe          0            0        0    0         0      0
 
 Classification Feature Importance
                      Good Satisfactory   Moderate       Poor  Very Poor
-pollutant_id    12.117059    5.7981469 10.1528287 10.1800082 10.4758117
-pollutant_min   28.575957   37.4114412 44.2860284 11.9215174 16.2380692
-pollutant_max   29.203785   29.3653261 39.8922742 28.6300924 43.1327974
-pollutant_range 17.070509   12.7097078 11.4734017 11.1945288 17.3714389
-latitude         6.155400    5.7327582 10.9166716  0.9805339 20.0735328
-longitude        6.112018    1.9972129  3.4144914 -3.1038361 11.1875450
-temp_c           1.172933   -3.0164222 -0.9775094 -1.5996595  0.4110284
-humidity         1.022091    3.5055080  0.1941229  0.2375924  2.5309850
-wind_speed      -0.785414   -0.6511517  1.9195056 -2.1948180  2.2366441
-                    Severe MeanDecreaseAccuracy MeanDecreaseGini
-pollutant_id     4.6395608           14.8547382         79.14046
-pollutant_min   10.8071753           46.3403415        382.68437
-pollutant_max   10.9075816           45.5493202        485.10351
-pollutant_range  6.1633063           23.6413394        207.20351
-latitude         6.1077602           21.0716569         72.30114
-longitude        3.1971981           10.2306765         51.25510
-temp_c           3.6713586           -1.5549756         42.60062
-humidity        -0.8936808            3.3974026         45.38475
-wind_speed      -1.0370049           -0.1524615         38.77478
+pollutant_id     9.595622    5.5005110 10.0213863  8.5476403  9.6803396
+pollutant_min   26.495906   38.7166665 45.0038493 12.7263429 14.0371040
+pollutant_max   29.285048   31.6768461 38.3540032 23.9014459 39.6601218
+pollutant_range 14.208155   13.1411454 12.1960334  8.8719897 16.5298401
+latitude         5.935148    4.0508025 13.1830034 -2.6128525 18.6374065
+longitude        1.160381    1.1582127  3.3701498 -0.2184987 12.0169750
+temp_c           1.669192    0.5882317  2.9193079  1.3686255  0.1156760
+humidity        -1.944911   -2.8251899 -0.9108358  0.1309987  0.3934984
+wind_speed       3.214400    0.3908461  1.9458093  1.4220115  3.9210864
+                   Severe MeanDecreaseAccuracy MeanDecreaseGini
+pollutant_id     5.190914            14.679305         81.61200
+pollutant_min    8.673163            46.613722        384.45008
+pollutant_max   10.747214            48.295110        480.93088
+pollutant_range  4.227485            20.978884        197.54024
+latitude         5.694677            19.448254         69.04560
+longitude        3.431173             8.703169         50.81285
+temp_c           1.280984             3.187937         44.46313
+humidity        -1.530978            -2.799848         41.06477
+wind_speed      -1.121380             3.982985         46.30705
 
 API Provider Match Summary
 # A tibble: 2 × 2
   api_provider_name matched_records
   <chr>                       <int>
-1 CPCB                         1140
+1 CPCB                         1143
 2 caaqm                          35

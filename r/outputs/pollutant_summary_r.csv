@@ -1,7 +1,7 @@
 pollutant_id,records,mean_pollutant,median_pollutant,min_pollutant,max_pollutant
 PM2.5,454,145.04,108,1,439
 PM10,453,137.19,114,8,413
-CO,479,46.74,40,3,142
+CO,482,46.73,40,3,142
 NO2,458,35.81,28.5,1,196
 OZONE,463,27.64,20,1,301
 SO2,445,15.67,12,1,81

@@ -12,3 +12,6 @@ India,Gujarat,Gujarat,Gujarat prediction,01-03-2027 00:00:00,2027.0,March,23.021
 India,TamilNadu,TamilNadu,TamilNadu prediction,01-04-2026 00:00:00,2026.0,April,13.005219,80.239812,CO,29.0,98.0,47.55,2026-04-12T19:57:52,2026-04-12,19.0,69.0,27.38,69.2,8.3,Satisfactory,Good,streamlit_prediction
 India,Bihar,Bihar,Bihar prediction,01-08-2026 00:00:00,2026.0,August,26.11442,85.39813,CO,17.0,98.0,44.55,2026-04-13T01:42:53,2026-04-13,1.0,81.0,35.47,22.33,7.4,Good,Good,streamlit_prediction
 India,Bihar,Bihar,Bihar prediction,01-01-2026 00:00:00,2026.0,January,26.11442,85.39813,CO,17.0,98.0,43.23,2026-04-13T01:45:37,2026-04-13,1.0,81.0,35.47,20.33,5.42,Good,Good,streamlit_prediction
+India,Madhya Pradesh,Madhya Pradesh,Madhya Pradesh prediction,01-07-2027 00:00:00,2027,July,23.210494,77.511428,SO2,10.0,27.0,15.52,2026-04-13T03:14:19,2026-04-13,3,17.0,22.63,61.45,6.41,Good,Good,streamlit_prediction
+India,Mizoram,Mizoram,Mizoram prediction,01-11-2026 00:00:00,2026,November,23.233584,77.315809,NH3,4.0,7.0,5.14,2026-04-13T03:26:46,2026-04-13,3,3.0,28.53,56.99,6.58,Good,Good,streamlit_prediction
+India,Delhi,Delhi,Delhi prediction,01-11-2026 00:00:00,2026,November,28.7762,77.051074,PM2.5,237.0,500.0,397.91,2026-04-13T03:27:30,2026-04-13,3,263.0,24.87,41.22,9.03,Very Poor,Very Poor,streamlit_prediction
