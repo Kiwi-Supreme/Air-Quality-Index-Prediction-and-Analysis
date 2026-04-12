@@ -8,7 +8,8 @@ import pandas as pd
 
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
-LOG_PATH = ROOT_DIR / "app" / "data" / "dataset.csv"
+LOG_PATH = ROOT_DIR / "app" / "data" / "prediction_log.csv"
+LEGACY_LOG_PATH = ROOT_DIR / "app" / "data" / "dataset.csv"
 
 LOG_COLUMNS = [
     "country",
@@ -44,6 +45,7 @@ class PredictionLogger:
         if not self.log_path.exists():
             pd.DataFrame(columns=LOG_COLUMNS).to_csv(self.log_path, index=False)
         self._ensure_columns()
+        self._migrate_legacy_predictions()
 
     def append(self, payload: dict[str, Any]) -> Path:
         timestamp = datetime.now()
@@ -89,6 +91,9 @@ class PredictionLogger:
     def _ensure_columns(self) -> None:
         frame = pd.read_csv(self.log_path)
         changed = False
+        if "pollutant_avg" not in frame.columns and "predicted_pollutant_avg" in frame.columns:
+            frame["pollutant_avg"] = frame["predicted_pollutant_avg"]
+            changed = True
         for column in LOG_COLUMNS:
             if column not in frame.columns:
                 frame[column] = pd.NA
@@ -96,3 +101,33 @@ class PredictionLogger:
         if changed:
             frame = frame[LOG_COLUMNS]
             frame.to_csv(self.log_path, index=False)
+
+    def _migrate_legacy_predictions(self) -> None:
+        if not LEGACY_LOG_PATH.exists():
+            return
+        try:
+            legacy = pd.read_csv(LEGACY_LOG_PATH)
+        except Exception:
+            return
+
+        if legacy.empty or "prediction_timestamp" not in legacy.columns:
+            return
+
+        if "prediction_source" in legacy.columns:
+            legacy = legacy[legacy["prediction_source"] == "streamlit_prediction"].copy()
+
+        if legacy.empty:
+            return
+
+        current = pd.read_csv(self.log_path)
+        if "prediction_timestamp" not in current.columns:
+            return
+
+        existing_timestamps = set(current["prediction_timestamp"].dropna().astype(str).tolist())
+        legacy["prediction_timestamp"] = legacy["prediction_timestamp"].astype(str)
+        missing = legacy[~legacy["prediction_timestamp"].isin(existing_timestamps)].copy()
+        if missing.empty:
+            return
+
+        frame = missing.reindex(columns=LOG_COLUMNS)
+        frame.to_csv(self.log_path, mode="a", header=False, index=False)

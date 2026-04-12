@@ -1714,7 +1714,7 @@ def render_prediction() -> None:
         """
         <div class="glass-card" style="margin-top:1.2rem;">
             <div class="prediction-title" style="font-size:1.8rem;">Dataset Feed</div>
-            <div class="prediction-subtitle">Recent prediction entries saved into <b>dataset.csv</b>, formatted for quick review and Power BI import.</div>
+            <div class="prediction-subtitle">Recent prediction entries saved into <b>prediction_log.csv</b>, formatted for quick review and Power BI import.</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -1723,7 +1723,7 @@ def render_prediction() -> None:
     feed_left, feed_right = st.columns([0.72, 0.28], gap="large")
     with feed_left:
         if preview_df.empty:
-            st.info("No prediction rows have been saved into dataset.csv yet.")
+            st.info("No prediction rows have been saved into prediction_log.csv yet.")
         else:
             st.dataframe(preview_df, use_container_width=True, hide_index=True)
 
@@ -1744,7 +1744,7 @@ def render_prediction() -> None:
             st.metric("Average Prediction", round(float(pd.to_numeric(prediction_rows["pollutant_avg"], errors="coerce").dropna().mean()), 2))
 
     st.download_button(
-        label="Download dataset.csv",
+        label="Download prediction_log.csv",
         data=logger.log_path.read_bytes(),
         file_name=logger.log_path.name,
         mime="text/csv",

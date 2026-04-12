@@ -1,4 +1,14 @@
-prediction_timestamp,prediction_date,prediction_hour,pollutant_id,pollutant_min,pollutant_max,pollutant_range,latitude,longitude,temp_c,humidity,wind_speed,predicted_pollutant_avg,predicted_aqi_category,derived_aqi_category
-2026-04-09T19:07:39,2026-04-09,19,NO2,16.0,60.0,44.0,23.52908,77.315741,28.39,56.24,6.38,31.23,Good,Good
-2026-04-09T19:16:30,2026-04-09,19,CO,16.0,60.0,44.0,23.52908,77.315741,17.5,41.0,6.38,32.38,Good,Good
-2026-04-09T19:58:09,2026-04-09,19,OZONE,10.0078,16.00084,5.993040000000001,26.207500000000003,91.90488000000002,21.1,59.86,6.14,13.42,Good,Good
+country,state,city,station,last_update,selected_year,selected_month,latitude,longitude,pollutant_id,pollutant_min,pollutant_max,pollutant_avg,prediction_timestamp,prediction_date,prediction_hour,pollutant_range,temp_c,humidity,wind_speed,predicted_aqi_category,derived_aqi_category,prediction_source
+,,,,,,,23.52908,77.315741,NO2,16.0,60.0,31.23,2026-04-09T19:07:39,2026-04-09,19,44.0,28.39,56.24,6.38,Good,Good,
+,,,,,,,23.52908,77.315741,CO,16.0,60.0,32.38,2026-04-09T19:16:30,2026-04-09,19,44.0,17.5,41.0,6.38,Good,Good,
+,,,,,,,26.207500000000003,91.90488000000002,OZONE,10.0078,16.00084,13.42,2026-04-09T19:58:09,2026-04-09,19,5.993040000000001,21.1,59.86,6.14,Good,Good,
+India,Delhi,Delhi,Delhi prediction,01-01-2026 00:00:00,2026.0,January,28.636429,77.186937,CO,26.0,129.0,84.52,2026-04-10T12:44:34,2026-04-10,12.0,103.0,28.72,47.51,7.35,Satisfactory,Satisfactory,streamlit_prediction
+India,Delhi,Delhi,Delhi prediction,01-01-2026 00:00:00,2026.0,January,28.636429,77.186937,CO,26.0,129.0,84.52,2026-04-10T12:44:44,2026-04-10,12.0,103.0,28.72,47.51,7.35,Satisfactory,Satisfactory,streamlit_prediction
+India,Chandigarh,Chandigarh,Chandigarh prediction,01-01-2026 00:00:00,2026.0,January,30.743514,76.769296,CO,50.5,111.0,86.01,2026-04-12T01:14:57,2026-04-12,1.0,60.5,28.38,70.5,5.0,Satisfactory,Satisfactory,streamlit_prediction
+India,Jharkhand,Jharkhand,Jharkhand prediction,01-05-2026 00:00:00,2026.0,May,23.85,86.47,CO,26.0,135.0,73.48,2026-04-12T17:13:58,2026-04-12,17.0,109.0,35.6,45.95,8.2,Satisfactory,Satisfactory,streamlit_prediction
+India,Delhi,Delhi,Delhi prediction,01-01-2026 00:00:00,2026.0,January,28.636429,77.186937,CO,26.0,129.0,86.05,2026-04-12T17:19:49,2026-04-12,17.0,103.0,28.72,52.34,7.22,Satisfactory,Satisfactory,streamlit_prediction
+India,Delhi,Delhi,Delhi prediction,01-01-2026 00:00:00,2026.0,January,28.636429,77.186937,CO,26.0,129.0,86.05,2026-04-12T17:25:18,2026-04-12,17.0,103.0,28.72,52.34,7.22,Satisfactory,Satisfactory,streamlit_prediction
+India,Gujarat,Gujarat,Gujarat prediction,01-03-2027 00:00:00,2027.0,March,23.021949,72.626824,CO,12.5,61.0,31.65,2026-04-12T17:39:26,2026-04-12,17.0,48.5,29.88,44.49,5.74,Good,Good,streamlit_prediction
+India,TamilNadu,TamilNadu,TamilNadu prediction,01-04-2026 00:00:00,2026.0,April,13.005219,80.239812,CO,29.0,98.0,47.55,2026-04-12T19:57:52,2026-04-12,19.0,69.0,27.38,69.2,8.3,Satisfactory,Good,streamlit_prediction
+India,Bihar,Bihar,Bihar prediction,01-08-2026 00:00:00,2026.0,August,26.11442,85.39813,CO,17.0,98.0,44.55,2026-04-13T01:42:53,2026-04-13,1.0,81.0,35.47,22.33,7.4,Good,Good,streamlit_prediction
+India,Bihar,Bihar,Bihar prediction,01-01-2026 00:00:00,2026.0,January,26.11442,85.39813,CO,17.0,98.0,43.23,2026-04-13T01:45:37,2026-04-13,1.0,81.0,35.47,20.33,5.42,Good,Good,streamlit_prediction
