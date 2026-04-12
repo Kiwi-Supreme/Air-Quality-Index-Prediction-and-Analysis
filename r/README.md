@@ -1,6 +1,16 @@
 # R Analysis Workflow
 
-This folder now contains three R workflows for the AQI project requirement.
+This folder now contains four R workflows for the AQI project requirement.
+
+## Script 0: API ingestion
+
+File: `r/aqi_r_api_ingestion.R`
+
+- Uses `httr` and `jsonlite` to call the OpenAQ API
+- Authenticates requests with an API key passed through `OPENAQ_API_KEY`
+- Handles pagination with `limit` and `page`
+- Converts JSON responses into an R data frame
+- Exports fetched API data and a request log to `r/outputs/`
 
 ## Script 1: Predictive analysis
 
@@ -39,12 +49,14 @@ File: `r/aqi_r_map_dashboard.R`
 Install R packages once:
 
 ```r
-install.packages(c("readr", "dplyr", "ggplot2", "randomForest", "shiny", "leaflet", "htmltools"))
+install.packages(c("httr", "jsonlite", "readr", "dplyr", "ggplot2", "randomForest", "shiny", "leaflet", "htmltools"))
 ```
 
 Run from the project root:
 
 ```powershell
+$env:OPENAQ_API_KEY="your_key_here"
+Rscript r/aqi_r_api_ingestion.R
 Rscript r/aqi_r_analysis.R
 Rscript r/aqi_r_clustering.R
 Rscript r/aqi_r_map_dashboard.R

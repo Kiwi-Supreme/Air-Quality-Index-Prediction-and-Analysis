@@ -1,14 +1,14 @@
 state,records,mean_pollutant,main_category
-Delhi,256,133.17,Good
+Delhi,260,132.43,Good
 Himachal Pradesh,7,120.71,Good
 Haryana,187,76.72,Good
-Chandigarh,14,72.71,Good
+Chandigarh,15,73.6,Good
 Madhya Pradesh,156,69.47,Good
 Uttar_Pradesh,342,69.22,Good
 Rajasthan,308,68.37,Good
+Jharkhand,7,66.93,Good
 Odisha,117,65.91,Good
-Jharkhand,6,65.83,Good
-Gujarat,91,55.34,Good
+Gujarat,92,55.08,Good
 West_Bengal,140,51.53,Good
 Punjab,46,51.13,Good
 Maharashtra,544,49.55,Good

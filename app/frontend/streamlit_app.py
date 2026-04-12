@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import hmac
+import json
+import os
 import sys
 from pathlib import Path
+import hashlib
 
 import pandas as pd
 import plotly.express as px
@@ -49,7 +53,8 @@ MONTH_OPTIONS = [
     "December",
 ]
 
-NAV_OPTIONS = ["Home", "Map Explorer", "Visualization", "Prediction", "About"]
+NAV_OPTIONS = ["Home", "Map Explorer", "Prediction", "Visualization", "About"]
+USER_STORE_PATH = ROOT_DIR / "app" / "data" / "users.json"
 
 
 st.set_page_config(page_title="AirQuality AI", page_icon="AQI", layout="wide")
@@ -114,6 +119,41 @@ st.markdown(
             margin-top: 0.15rem;
         }
 
+        .auth-viewport {
+            max-width: 760px;
+            margin: 1.8rem auto 0;
+            padding: 0.8rem 1.2rem 2rem;
+        }
+
+        .auth-content {
+            padding: 0;
+        }
+
+        .auth-shell {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 0.2rem 0;
+        }
+
+        .auth-form-wrap {
+            margin-top: 0.2rem;
+            padding: 0 0.25rem 0.2rem;
+        }
+
+        .auth-helper {
+            text-align: right;
+            color: #2d313a;
+            font-size: 0.96rem;
+            margin: 0.2rem 0 0.85rem;
+        }
+
+        .auth-shell div[data-testid="stForm"],
+        .auth-shell div[data-testid="stVerticalBlock"] > div[data-testid="stVerticalBlockBorderWrapper"] {
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+        }
+
         .hero {
             background: linear-gradient(135deg, #2c5a87, #2d6ea3);
             border-radius: 28px;
@@ -134,6 +174,21 @@ st.markdown(
             color: rgba(255,255,255,0.88);
             font-size: 1.2rem;
             margin-top: 0.85rem;
+        }
+
+        .hero.hero-compact {
+            padding: 2rem 1.75rem;
+            border-radius: 24px;
+            margin-bottom: 1rem;
+        }
+
+        .hero.hero-compact h1 {
+            font-size: 2.9rem;
+        }
+
+        .hero.hero-compact p {
+            font-size: 1.02rem;
+            margin-top: 0.55rem;
         }
 
         .glass-card {
@@ -272,6 +327,12 @@ st.markdown(
             font-weight: 600;
         }
 
+        div[role="radiogroup"] label:has(input:checked) {
+            background: rgba(255,255,255,0.96);
+            box-shadow: 0 10px 24px rgba(85, 118, 156, 0.14);
+            border-color: rgba(58, 92, 128, 0.16);
+        }
+
         div[data-baseweb="select"] > div,
         div[data-baseweb="input"] > div {
             border-radius: 16px !important;
@@ -400,38 +461,40 @@ st.markdown(
         .result-main-card {
             background: linear-gradient(135deg, #234a71, #2d6ea3);
             border-radius: 24px;
-            padding: 2rem 1.3rem;
+            padding: 1rem 0.9rem;
             text-align: center;
             color: white;
             box-shadow: 0 16px 40px rgba(35, 74, 113, 0.22);
+            max-width: 430px;
+            margin: 0 auto;
         }
 
         .result-kicker {
             color: rgba(255,255,255,0.82);
-            font-size: 1rem;
-            margin-bottom: 0.55rem;
+            font-size: 0.88rem;
+            margin-bottom: 0.25rem;
         }
 
         .result-number {
             font-family: 'Space Grotesk', sans-serif;
-            font-size: 4.2rem;
+            font-size: 2.8rem;
             line-height: 1;
             font-weight: 700;
-            margin: 0.2rem 0 0.55rem;
+            margin: 0.05rem 0 0.2rem;
         }
 
         .result-unit {
-            font-size: 1.15rem;
+            font-size: 0.92rem;
             color: rgba(255,255,255,0.88);
-            margin-bottom: 1.2rem;
+            margin-bottom: 0.7rem;
         }
 
         .result-badge {
             display: inline-block;
-            padding: 0.8rem 1.6rem;
+            padding: 0.5rem 1.1rem;
             border-radius: 999px;
             font-weight: 700;
-            font-size: 1rem;
+            font-size: 0.88rem;
             letter-spacing: 0.04em;
         }
 
@@ -455,6 +518,11 @@ st.markdown(
             grid-template-columns: 1fr 1fr;
             gap: 0.75rem;
             margin-top: 1rem;
+        }
+
+        .result-chart-shell {
+            max-width: 460px;
+            margin: 0.9rem auto 0;
         }
 
         .summary-item {
@@ -496,6 +564,161 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+
+def get_auth_credentials() -> tuple[str, str]:
+    try:
+        secret_username = st.secrets.get("APP_USERNAME")
+        secret_password = st.secrets.get("APP_PASSWORD")
+    except Exception:
+        secret_username = None
+        secret_password = None
+    username = str(secret_username or os.getenv("AQI_APP_USERNAME") or "admin")
+    password = str(secret_password or os.getenv("AQI_APP_PASSWORD") or "aqi123")
+    return username, password
+
+
+def hash_password(password: str) -> str:
+    return hashlib.sha256(password.encode("utf-8")).hexdigest()
+
+
+def load_user_store() -> dict[str, str]:
+    if not USER_STORE_PATH.exists():
+        return {}
+    try:
+        return json.loads(USER_STORE_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def save_user_store(users: dict[str, str]) -> None:
+    USER_STORE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    USER_STORE_PATH.write_text(json.dumps(users, indent=2), encoding="utf-8")
+
+
+def ensure_default_user() -> None:
+    default_username, default_password = get_auth_credentials()
+    users = load_user_store()
+    if default_username not in users:
+        users[default_username] = hash_password(default_password)
+        save_user_store(users)
+
+
+def authenticate_user(username: str, password: str) -> bool:
+    users = load_user_store()
+    stored_hash = users.get(username.strip())
+    if not stored_hash:
+        return False
+    return hmac.compare_digest(stored_hash, hash_password(password))
+
+
+def create_user_account(username: str, password: str) -> tuple[bool, str]:
+    clean_username = username.strip()
+    if len(clean_username) < 3:
+        return False, "Username must be at least 3 characters long."
+    if len(password) < 5:
+        return False, "Password must be at least 5 characters long."
+
+    users = load_user_store()
+    if clean_username in users:
+        return False, "This username already exists. Please log in instead."
+
+    users[clean_username] = hash_password(password)
+    save_user_store(users)
+    return True, "Account created successfully. You can sign in now."
+
+
+def render_login() -> None:
+    ensure_default_user()
+    left_spacer, center_col, right_spacer = st.columns([1, 1.25, 1], gap="large")
+    with center_col:
+        st.markdown(
+            """
+            <div class="auth-viewport">
+                <div class="auth-content">
+                    <div class="auth-shell">
+                        <div class="auth-form-wrap">
+            """,
+            unsafe_allow_html=True,
+        )
+
+        auth_mode = st.radio(
+            "Access Mode",
+            ["Login", "Create Account"],
+            horizontal=True,
+            label_visibility="collapsed",
+            key="auth_mode",
+        )
+
+        if auth_mode == "Login":
+            with st.form("login_form"):
+                username = st.text_input(
+                    "Username",
+                    key="login_username",
+                    placeholder="Email or username",
+                    label_visibility="collapsed",
+                )
+                password = st.text_input(
+                    "Password",
+                    type="password",
+                    key="login_password",
+                    placeholder="Enter password",
+                    label_visibility="collapsed",
+                )
+                st.markdown('<div class="auth-helper"></div>', unsafe_allow_html=True)
+                submitted = st.form_submit_button("Login", use_container_width=True)
+
+            if submitted:
+                if authenticate_user(username, password):
+                    st.session_state["authenticated"] = True
+                    st.session_state["authenticated_user"] = username.strip()
+                    st.rerun()
+                st.error("Invalid username or password.")
+
+        else:
+            with st.form("signup_form"):
+                new_username = st.text_input(
+                    "Choose Username",
+                    key="signup_username",
+                    placeholder="Choose a username",
+                    label_visibility="collapsed",
+                )
+                new_password = st.text_input(
+                    "Choose Password",
+                    type="password",
+                    key="signup_password",
+                    placeholder="Create a password",
+                    label_visibility="collapsed",
+                )
+                confirm_password = st.text_input(
+                    "Confirm Password",
+                    type="password",
+                    key="signup_confirm_password",
+                    placeholder="Confirm password",
+                    label_visibility="collapsed",
+                )
+                st.markdown('<div class="auth-helper">Use at least 5 characters</div>', unsafe_allow_html=True)
+                created = st.form_submit_button("Create Account", use_container_width=True)
+
+            if created:
+                if new_password != confirm_password:
+                    st.error("Passwords do not match.")
+                else:
+                    success, message = create_user_account(new_username, new_password)
+                    if success:
+                        st.success(message)
+                    else:
+                        st.error(message)
+
+        st.markdown(
+            """
+                        </div>
+                    </div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
 
 @st.cache_resource(show_spinner=False)
@@ -543,6 +766,69 @@ def get_prediction_defaults(frame: pd.DataFrame, state: str, pollutant_id: str) 
     }
 
 
+def normalize_api_parameter(value: str) -> str:
+    return str(value).strip().lower().replace(".", "").replace(" ", "").replace("-", "").replace("_", "")
+
+
+def api_supports_pollutant(parameter_names: str, pollutant_id: str) -> bool:
+    available = {
+        normalize_api_parameter(item)
+        for item in str(parameter_names).split(",")
+        if str(item).strip()
+    }
+    target = normalize_api_parameter(pollutant_id)
+    aliases = {
+        "pm25": {"pm25"},
+        "pm10": {"pm10"},
+        "no2": {"no2"},
+        "so2": {"so2"},
+        "co": {"co"},
+        "ozone": {"o3", "ozone"},
+        "o3": {"o3", "ozone"},
+        "nh3": {"nh3", "ammonia"},
+    }
+    expected = aliases.get(target, {target})
+    return bool(available.intersection(expected))
+
+
+def get_api_prediction_options(frame: pd.DataFrame, api_locations: pd.DataFrame, state: str, pollutant_id: str) -> pd.DataFrame:
+    if api_locations.empty:
+        return pd.DataFrame()
+
+    state_frame = frame[frame["state"] == state].copy()
+    if state_frame.empty:
+        return pd.DataFrame()
+
+    state_frame["api_lat_round"] = state_frame["latitude"].round(3)
+    state_frame["api_lon_round"] = state_frame["longitude"].round(3)
+    api_lookup = api_locations.copy()
+    api_lookup["api_lat_round"] = pd.to_numeric(api_lookup["latitude"], errors="coerce").round(3)
+    api_lookup["api_lon_round"] = pd.to_numeric(api_lookup["longitude"], errors="coerce").round(3)
+
+    merged = state_frame.merge(
+        api_lookup,
+        on=["api_lat_round", "api_lon_round"],
+        how="inner",
+        suffixes=("_dataset", "_api"),
+    )
+    if merged.empty:
+        return merged
+
+    merged = merged[merged["parameter_names"].apply(lambda value: api_supports_pollutant(value, pollutant_id))].copy()
+    if merged.empty:
+        return merged
+
+    merged["api_option_label"] = (
+        merged["location_name"].fillna("API station")
+        + " | "
+        + merged["provider_name"].fillna("Unknown provider")
+        + " | "
+        + merged["city"].astype(str).str.replace("_", " ", regex=False)
+    )
+    merged = merged.sort_values(["location_name", "provider_name", "city"]).drop_duplicates("api_option_label")
+    return merged
+
+
 def plotly_base(fig: go.Figure) -> go.Figure:
     fig.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
@@ -559,8 +845,20 @@ def plotly_base(fig: go.Figure) -> go.Figure:
         ),
         hoverlabel=dict(bgcolor="#1e293b", font_size=14),
     )
-    fig.update_xaxes(showgrid=True, gridcolor="rgba(48,72,95,0.08)", zeroline=False)
-    fig.update_yaxes(showgrid=True, gridcolor="rgba(48,72,95,0.08)", zeroline=False)
+    fig.update_xaxes(
+        showgrid=True,
+        gridcolor="rgba(48,72,95,0.08)",
+        zeroline=False,
+        tickfont=dict(color="#30485f", size=13),
+        title_font=dict(color="#30485f", size=15),
+    )
+    fig.update_yaxes(
+        showgrid=True,
+        gridcolor="rgba(48,72,95,0.08)",
+        zeroline=False,
+        tickfont=dict(color="#30485f", size=13),
+        title_font=dict(color="#30485f", size=15),
+    )
     return fig
 
 
@@ -768,10 +1066,30 @@ def live_trend_chart(log_df: pd.DataFrame) -> go.Figure:
     return plotly_base(fig)
 
 
+def load_optional_csv(path: Path) -> pd.DataFrame:
+    if not path.exists():
+        return pd.DataFrame()
+    try:
+        return pd.read_csv(path)
+    except Exception:
+        return pd.DataFrame()
+
+
+st.session_state.setdefault("authenticated", False)
+st.session_state.setdefault("authenticated_user", "")
+
+if not st.session_state["authenticated"]:
+    render_login()
+    st.stop()
+
 service, logger = get_services()
 source_df = build_source_frame(service)
 log_df = logger.load()
 defaults = service.feature_defaults
+api_enrichment_df = load_optional_csv(ROOT_DIR / "r" / "outputs" / "api_enrichment_summary_r.csv")
+api_provider_df = load_optional_csv(ROOT_DIR / "r" / "outputs" / "api_provider_summary_r.csv")
+api_request_log_df = load_optional_csv(ROOT_DIR / "r" / "outputs" / "openaq_api_request_log.csv")
+api_locations_df = load_optional_csv(ROOT_DIR / "r" / "outputs" / "openaq_locations_india_api.csv")
 st.session_state.setdefault("latest_result", None)
 
 raw_timestamp_count = source_df["last_update"].nunique(dropna=True)
@@ -785,11 +1103,22 @@ st.markdown(
                 <div class="brand">AirQuality AI</div>
                 <div class="brand-sub">Interactive AQI dashboard and prediction workspace</div>
             </div>
+            <div style="display:flex;align-items:center;gap:0.8rem;flex-wrap:wrap;">
+                <div class="brand-sub" style="margin-top:0;">Signed in as <b>{user}</b></div>
+            </div>
         </div>
     </div>
-    """,
+    """.replace("{user}", st.session_state.get("authenticated_user", "admin")),
     unsafe_allow_html=True,
 )
+
+logout_col_left, logout_col_right = st.columns([0.84, 0.16])
+with logout_col_right:
+    if st.button("Logout", use_container_width=True):
+        st.session_state["authenticated"] = False
+        st.session_state["authenticated_user"] = ""
+        st.session_state["latest_result"] = None
+        st.rerun()
 
 nav = st.radio("Navigate", NAV_OPTIONS, horizontal=True, label_visibility="collapsed")
 
@@ -829,7 +1158,7 @@ def render_home() -> None:
     )
     st.plotly_chart(top_cities_chart(source_df), use_container_width=True)
 
-    col1, col2 = st.columns([0.62, 0.38], gap="large")
+    col1, col2 = st.columns([0.64, 0.36], gap="large")
     with col1:
         st.markdown(
             """
@@ -844,15 +1173,35 @@ def render_home() -> None:
     with col2:
         st.markdown(
             """
-            <div class="glass-card">
-                <div class="chart-title" style="font-size:1.55rem;">Dataset Snapshot</div>
-                <div class="section-copy">The source CSV contains one observation timestamp, so historical trend charts from the raw file would be misleading. Live trend visualizations below use the prediction log as it grows.</div>
+            <div class="chart-card">
+                <div class="chart-title">Data Preview</div>
+                <div class="chart-subtitle">Sample rows from the source dataset.</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
+        snapshot_columns = [
+            column
+            for column in [
+                "last_update",
+                "state",
+                "city",
+                "station",
+                "pollutant_id",
+                "pollutant_min",
+                "pollutant_max",
+                "pollutant_avg",
+                "latitude",
+                "longitude",
+                "temp_c",
+                "humidity",
+                "wind_speed",
+                "aqi_category",
+            ]
+            if column in source_df.columns
+        ]
         st.dataframe(
-            source_df[["state", "city", "pollutant_id", "pollutant_avg"]].head(12),
+            source_df[snapshot_columns].head(12),
             use_container_width=True,
             hide_index=True,
         )
@@ -861,7 +1210,7 @@ def render_home() -> None:
 def render_visualization() -> None:
     st.markdown(
         """
-        <div class="hero">
+        <div class="hero hero-compact">
             <h1>Data Visualization</h1>
             <p>Interactive charts and analytics for air quality data</p>
         </div>
@@ -984,7 +1333,7 @@ def render_visualization() -> None:
 def render_map_explorer() -> None:
     st.markdown(
         """
-        <div class="hero">
+        <div class="hero hero-compact">
             <h1>India AQI Map Explorer</h1>
             <p>Open a dedicated map view for state, city, and pollutant-wise AQI exploration.</p>
         </div>
@@ -1116,6 +1465,47 @@ def render_prediction() -> None:
             st.session_state["pred_temp_c"] = suggested_defaults["temp_c"]
             st.session_state["pred_humidity"] = suggested_defaults["humidity"]
             st.session_state["pred_wind_speed"] = suggested_defaults["wind_speed"]
+
+        api_prediction_options = get_api_prediction_options(source_df, api_locations_df, selected_state, pollutant_id)
+        api_choice_labels = ["Use dataset defaults"] + api_prediction_options["api_option_label"].tolist() if not api_prediction_options.empty else ["Use dataset defaults"]
+        selected_api_label = st.selectbox(
+            "API-backed Station",
+            api_choice_labels,
+            key="prediction_api_station",
+        )
+        if selected_api_label == "Use dataset defaults":
+            dataset_choice_signature = (selection_signature, selected_api_label)
+            if st.session_state.get("prediction_api_signature") != dataset_choice_signature:
+                st.session_state["prediction_api_signature"] = dataset_choice_signature
+                st.session_state["pred_pollutant_min"] = suggested_defaults["pollutant_min"]
+                st.session_state["pred_pollutant_max"] = suggested_defaults["pollutant_max"]
+                st.session_state["pred_latitude"] = suggested_defaults["latitude"]
+                st.session_state["pred_longitude"] = suggested_defaults["longitude"]
+                st.session_state["pred_temp_c"] = suggested_defaults["temp_c"]
+                st.session_state["pred_humidity"] = suggested_defaults["humidity"]
+                st.session_state["pred_wind_speed"] = suggested_defaults["wind_speed"]
+            st.markdown(
+                '<div class="field-hint">Using historical dataset medians for prediction defaults.</div>',
+                unsafe_allow_html=True,
+            )
+        else:
+            api_selected_row = api_prediction_options.loc[
+                api_prediction_options["api_option_label"] == selected_api_label
+            ].iloc[0]
+            api_choice_signature = (selection_signature, selected_api_label)
+            if st.session_state.get("prediction_api_signature") != api_choice_signature:
+                st.session_state["prediction_api_signature"] = api_choice_signature
+                st.session_state["pred_pollutant_min"] = float(round(api_selected_row["pollutant_min"], 2))
+                st.session_state["pred_pollutant_max"] = float(round(api_selected_row["pollutant_max"], 2))
+                st.session_state["pred_latitude"] = float(round(api_selected_row["latitude_dataset"], 6))
+                st.session_state["pred_longitude"] = float(round(api_selected_row["longitude_dataset"], 6))
+                st.session_state["pred_temp_c"] = float(round(api_selected_row["temp_c"], 2))
+                st.session_state["pred_humidity"] = float(round(api_selected_row["humidity"], 2))
+                st.session_state["pred_wind_speed"] = float(round(api_selected_row["wind_speed"], 2))
+            st.markdown(
+                f'<div class="field-hint">API-backed location selected: <b>{api_selected_row["location_name"]}</b> via <b>{api_selected_row["provider_name"]}</b>. Coordinates are now aligned to this monitored station.</div>',
+                unsafe_allow_html=True,
+            )
 
         pollutant_min = st.number_input("Pollutant Min", min_value=0.0, step=1.0, key="pred_pollutant_min")
         st.markdown('<div class="field-hint">Suggested from selected state and pollutant history.</div>', unsafe_allow_html=True)
@@ -1273,7 +1663,21 @@ def render_prediction() -> None:
                 color_discrete_sequence=["#ff6b6b", "#43c6b9", "#3cb4d8", "#f4a261", "#8ecae6"],
             )
             composition_fig.update_traces(textinfo="label+percent")
+            composition_fig.update_layout(
+                height=360,
+                margin=dict(l=10, r=10, t=55, b=10),
+                legend=dict(
+                    orientation="h",
+                    yanchor="bottom",
+                    y=0.98,
+                    xanchor="center",
+                    x=0.5,
+                    font=dict(size=11),
+                ),
+            )
+            st.markdown('<div class="result-chart-shell">', unsafe_allow_html=True)
             st.plotly_chart(plotly_base(composition_fig), use_container_width=True)
+            st.markdown("</div>", unsafe_allow_html=True)
 
     prediction_rows = log_df.copy()
     if "prediction_source" in prediction_rows.columns:
@@ -1354,8 +1758,8 @@ def render_about() -> None:
         <div class="glass-card">
             <div class="section-head">About This App</div>
             <div class="section-copy">
-                This Streamlit frontend wraps the AQI prediction workflow without changing the prediction path.
-                It combines two layers of analysis:
+                AirQuality AI is an interactive dashboard designed to explore air quality data, compare pollution patterns, and generate AQI-related predictions through a simple and user-friendly interface.
+                The app brings together data exploration, prediction, and reporting in one workspace.
             </div>
         </div>
         """,
@@ -1363,9 +1767,10 @@ def render_about() -> None:
     )
     st.markdown(
         """
-        1. Source dataset visuals for pollutant, city, state, and category comparisons.
-        2. Prediction log visuals for trend analysis as users generate more predictions over time.
-        3. R-based AQI analysis in `r/aqi_r_analysis.R` for data cleaning, charts, Random Forest modelling, and report generation.
+        1. Interactive visualizations to compare pollutants, cities, states, and AQI categories from the source dataset.
+        2. Prediction tools that estimate pollutant averages and AQI categories based on user inputs.
+        3. Trend tracking through the prediction log, making it easier to monitor generated results over time.
+        4. R-based analysis in `r/aqi_r_analysis.R` for data cleaning, chart generation, Random Forest modelling, and report creation.
         """
     )
     st.markdown(
@@ -1373,13 +1778,72 @@ def render_about() -> None:
         <div class="glass-card" style="margin-top:1rem;">
             <div class="info-box-title">R Code Requirement</div>
             <div class="section-copy" style="margin-bottom:0;">
-                Run <b>Rscript r/aqi_r_analysis.R</b> from the project root to generate cleaned data, pollutant summaries, charts, and an R model report in <b>r/outputs/</b>.
+                Run <b>Rscript r/aqi_r_analysis.R</b> from the project root to generate cleaned datasets, pollutant summaries, analytical charts, and the R model report inside <b>r/outputs/</b>.
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
-    st.info("Power BI can import `app/data/prediction_log.csv` directly for dashboards, filters, trend reports, and category comparisons.")
+    st.markdown(
+        """
+        <div class="glass-card" style="margin-top:1rem;">
+            <div class="info-box-title">API Integration</div>
+            <div class="section-copy" style="margin-bottom:0;">
+                The R pipeline also integrates the OpenAQ API using authenticated requests, pagination, JSON-to-data-frame conversion, and enrichment summary outputs that are surfaced here in the frontend for demo visibility.
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    if api_enrichment_df.empty:
+        st.info("Run `r/aqi_r_api_ingestion.R` and `r/aqi_r_analysis.R` to show API enrichment results here.")
+    else:
+        enrichment_row = api_enrichment_df.iloc[0]
+        api_metric_cols = st.columns(4, gap="large")
+        api_metrics = [
+            ("API Matches", int(enrichment_row.get("api_matches", 0))),
+            ("Match Rate", f"{float(enrichment_row.get('api_match_rate', 0.0)):.2f}%"),
+            ("Providers", int(enrichment_row.get("api_providers", 0))),
+            ("API Locations", int(enrichment_row.get("api_locations", 0))),
+        ]
+        for col, (label, value) in zip(api_metric_cols, api_metrics):
+            with col:
+                st.metric(label, value)
+
+        api_left, api_right = st.columns([0.52, 0.48], gap="large")
+        with api_left:
+            st.markdown(
+                """
+                <div class="glass-card" style="margin-top:0.8rem;">
+                    <div class="info-box-title">Matched Providers</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            if api_provider_df.empty:
+                st.info("No provider match summary is available yet.")
+            else:
+                st.dataframe(api_provider_df, use_container_width=True, hide_index=True)
+
+        with api_right:
+            st.markdown(
+                """
+                <div class="glass-card" style="margin-top:0.8rem;">
+                    <div class="info-box-title">API Request Log</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            if api_request_log_df.empty:
+                st.info("No API request log is available yet.")
+            else:
+                preview_log = api_request_log_df.copy()
+                if "request_timestamp" in preview_log.columns:
+                    preview_log = preview_log.sort_values("request_timestamp", ascending=False)
+                st.dataframe(preview_log.head(6), use_container_width=True, hide_index=True)
+
+    st.info("Power BI can directly import `app/data/prediction_log.csv` to build dashboards, apply filters, track trends, and compare AQI categories over time.")
 
 
 if nav == "Home":

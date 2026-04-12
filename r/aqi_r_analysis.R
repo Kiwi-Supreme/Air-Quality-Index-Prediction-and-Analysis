@@ -41,6 +41,7 @@ script_path <- if (length(script_arg) > 0) {
 
 project_root <- normalizePath(file.path(dirname(script_path), ".."), winslash = "/", mustWork = TRUE)
 dataset_path <- file.path(project_root, "app", "data", "dataset.csv")
+api_locations_path <- file.path(project_root, "r", "outputs", "openaq_locations_india_api.csv")
 output_dir <- file.path(project_root, "r", "outputs")
 
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
@@ -83,6 +84,47 @@ aqi_clean <- aqi_raw %>%
   ) %>%
   distinct()
 
+api_enrichment_used <- file.exists(api_locations_path)
+
+if (api_enrichment_used) {
+  api_locations <- read_csv(api_locations_path, show_col_types = FALSE) %>%
+    mutate(
+      latitude = as.numeric(latitude),
+      longitude = as.numeric(longitude),
+      api_lat_round = round(latitude, 3),
+      api_lon_round = round(longitude, 3)
+    ) %>%
+    filter(!is.na(api_lat_round), !is.na(api_lon_round)) %>%
+    distinct(api_lat_round, api_lon_round, .keep_all = TRUE) %>%
+    select(
+      api_lat_round,
+      api_lon_round,
+      api_location_name = location_name,
+      api_provider_name = provider_name,
+      api_owner_name = owner_name,
+      api_parameter_names = parameter_names
+    )
+
+  aqi_clean <- aqi_clean %>%
+    mutate(
+      api_lat_round = round(latitude, 3),
+      api_lon_round = round(longitude, 3)
+    ) %>%
+    left_join(api_locations, by = c("api_lat_round", "api_lon_round")) %>%
+    mutate(
+      api_match_found = !is.na(api_location_name)
+    )
+} else {
+  aqi_clean <- aqi_clean %>%
+    mutate(
+      api_location_name = NA_character_,
+      api_provider_name = NA_character_,
+      api_owner_name = NA_character_,
+      api_parameter_names = NA_character_,
+      api_match_found = FALSE
+    )
+}
+
 set.seed(42)
 aqi_model_data <- aqi_clean %>%
   mutate(
@@ -117,9 +159,27 @@ state_summary <- aqi_model_data %>%
   ) %>%
   arrange(desc(mean_pollutant))
 
+api_enrichment_summary <- aqi_model_data %>%
+  summarise(
+    total_records = n(),
+    api_matches = sum(api_match_found, na.rm = TRUE),
+    api_match_rate = round(100 * mean(api_match_found, na.rm = TRUE), 2),
+    api_providers = n_distinct(api_provider_name[!is.na(api_provider_name)]),
+    api_locations = n_distinct(api_location_name[!is.na(api_location_name)])
+  )
+
+api_provider_summary <- aqi_model_data %>%
+  filter(api_match_found, !is.na(api_provider_name), api_provider_name != "") %>%
+  count(api_provider_name, sort = TRUE, name = "matched_records")
+
 write_csv(aqi_model_data, file.path(output_dir, "cleaned_aqi_dataset_r.csv"))
 write_csv(pollutant_summary, file.path(output_dir, "pollutant_summary_r.csv"))
 write_csv(state_summary, file.path(output_dir, "state_summary_r.csv"))
+write_csv(api_enrichment_summary, file.path(output_dir, "api_enrichment_summary_r.csv"))
+
+if (nrow(api_provider_summary) > 0) {
+  write_csv(api_provider_summary, file.path(output_dir, "api_provider_summary_r.csv"))
+}
 
 top_states_plot <- state_summary %>%
   slice_head(n = 10) %>%
@@ -228,6 +288,11 @@ cat("====================================\n\n")
 cat("Clean records:", nrow(aqi_model_data), "\n")
 cat("Training rows:", nrow(train_data), "\n")
 cat("Testing rows:", nrow(test_data), "\n\n")
+cat("API Enrichment Used:", ifelse(api_enrichment_used, "Yes", "No"), "\n")
+cat("API Matched Records:", api_enrichment_summary$api_matches, "\n")
+cat("API Match Rate (%):", api_enrichment_summary$api_match_rate, "\n")
+cat("Matched API Providers:", api_enrichment_summary$api_providers, "\n")
+cat("Matched API Locations:", api_enrichment_summary$api_locations, "\n\n")
 cat(model_name, "Regression\n")
 cat("RMSE:", round(rmse, 3), "\n")
 cat("MAE:", round(mae, 3), "\n\n")
@@ -239,6 +304,10 @@ cat("Confusion Matrix\n")
 print(confusion_matrix)
 cat("\nClassification Feature Importance\n")
 print(classification_importance)
+if (nrow(api_provider_summary) > 0) {
+  cat("\nAPI Provider Match Summary\n")
+  print(api_provider_summary)
+}
 sink()
 
 message("R analysis completed. Outputs saved in: ", output_dir)

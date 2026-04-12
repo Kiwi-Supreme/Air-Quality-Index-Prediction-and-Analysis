@@ -26,10 +26,16 @@ dist/
 .RData
 .Ruserdata
 .Rproj.user/
+.Renviron
+
+# Environment and secrets (API keys, credentials)
+.env
+.env.local
+.env.*.local
 
 # Generated R analysis outputs
 r/outputs/
-r/
+
 
 # Logs and temporary files
 *.log
